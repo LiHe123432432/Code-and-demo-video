@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 Register - AI对话系统 AI Dialog System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+            padding: 40px;
+            margin: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: clamp(24px, 5vw, 28px);
+        }
+
+        .en-text {
+            display: block;
+            font-size: 0.65em;
+            color: #888;
+            font-weight: normal;
+            margin-top: 5px;
+        }
+
+        label .en-text {
+            display: inline;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .links a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* 响应式设计 - 适配小屏幕 */
+        @media screen and (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+                width: 95%;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            input[type="text"],
+            input[type="password"] {
+                font-size: 16px; /* 防止iOS自动缩放 */
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 14px;
+            }
+
+            label {
+                font-size: 14px;
+            }
+
+            .links {
+                font-size: 14px;
+            }
+
+            .hint {
+                font-size: 11px;
+            }
+        }
+
+        /* 超小屏幕优化 */
+        @media screen and (max-width: 320px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>注册<span class="en-text">Register</span></h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label for="username">用户名 <span class="en-text">Username</span></label>
+                <input type="text" id="username" name="username" required minlength="2" maxlength="20">
+                <div class="hint">2-20个字符 / 2-20 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码 <span class="en-text">Password</span></label>
+                <input type="password" id="password" name="password" required minlength="6">
+                <div class="hint">至少6个字符 / At least 6 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">确认密码 <span class="en-text">Confirm Password</span></label>
+                <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn">注册 Register</button>
+        </form>
+
+        <div class="links">
+            <p>已有账号？<a href="{{ url_for('login') }}">立即登录</a><br>
+            <span class="en-text">Already have an account? <a href="{{ url_for('login') }}">Login Now</a></span></p>
+        </div>
+    </div>
+</body>
+</html>

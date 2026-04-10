@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>认知评估记录 MMSE Records - AI对话系统 AI Dialog System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .en-text {
+            display: block;
+            font-size: 0.75em;
+            color: #888;
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .back-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        .mmse-record {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border-left: 5px solid #4CAF50;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .record-date {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .record-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .record-score-label {
+            font-size: 12px;
+            color: #666;
+            margin-right: 5px;
+        }
+
+        .record-body {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .record-item {
+            background: white;
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .record-item-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .record-item-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .record-level {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .record-level.normal {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .record-level.mild {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .record-level.moderate {
+            background: #ffccbc;
+            color: #d84315;
+        }
+
+        .record-level.severe {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .record-details {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .record-details-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .category-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .category-item {
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-item:hover {
+            background: #e8f5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .category-name {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .category-score {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        /* 问答详情弹窗样式 */
+        .qa-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .qa-modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .qa-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .qa-modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .qa-modal-close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .qa-modal-close:hover {
+            color: #333;
+        }
+
+        .qa-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .qa-question {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .qa-answer {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        .qa-result {
+            font-size: 12px;
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .qa-result.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .qa-result.incorrect {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-records-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .no-records p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        /* 响应式设计 - 平板适配 */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 30px 20px;
+                max-height: 75vh;
+            }
+
+            .mmse-record {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .record-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .record-body {
+                grid-template-columns: 1fr;
+            }
+
+            .category-scores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* 响应式设计 - 手机适配 */
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            .header {
+                padding: 15px;
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .container {
+                padding: 20px 15px;
+                max-height: 70vh;
+            }
+
+            .mmse-record {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .record-date {
+                font-size: 14px;
+            }
+
+            .record-score {
+                font-size: 20px;
+            }
+
+            .record-item-value {
+                font-size: 14px;
+            }
+
+            .category-scores {
+                grid-template-columns: 1fr;
+            }
+
+            .back-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .no-records p {
+                font-size: 16px;
+            }
+
+            .no-records-icon {
+                font-size: 48px;
+            }
+        }
+
+        /* 超小屏幕优化 */
+        @media screen and (max-width: 320px) {
+            .header h1 {
+                font-size: 16px;
+            }
+
+            .container {
+                padding: 15px 10px;
+            }
+
+            .mmse-record {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>认知评估记录<span class="en-text">Cognitive Assessment Records</span></h1>
+        <a href="{{ url_for('dialogue') }}" class="back-btn">返回 Back</a>
+    </div>
+
+    <div class="container">
+        {% if mmse_records %}
+            {% for record in mmse_records %}
+            <div class="mmse-record">
+                <div class="record-header">
+                    <div class="record-date">
+                        📅 {{ record.test_date.strftime('%Y-%m-%d %H:%M') }}
+                    </div>
+                    <div class="record-score">
+                        <span class="record-score-label">得分 Score:</span>
+                        {{ record.total_score }}/{{ record.max_score }}
+                    </div>
+                </div>
+
+                <div class="record-body">
+                    <div class="record-item">
+                        <div class="record-item-label">认知评估等级 Cognitive Assessment Level</div>
+                        <div class="record-item-value">
+                            {% if '正常' in record.level %}
+                            <span class="record-level normal">认知功能正常 Normal Cognitive Function</span>
+                            {% elif '轻度' in record.level %}
+                            <span class="record-level mild">轻度认知障碍 Mild Cognitive Impairment</span>
+                            {% elif '中度' in record.level %}
+                            <span class="record-level moderate">中度认知障碍 Moderate Cognitive Impairment</span>
+                            {% else %}
+                            <span class="record-level severe">重度认知障碍 Severe Cognitive Impairment</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if record.category_scores %}
+                    <div class="record-item" style="grid-column: 1 / -1;">
+                        <div class="record-details">
+                            <div class="record-details-title">📊 各项能力评分 Various Ability Scores（点击查看详情 Click to view details）</div>
+                            <div class="category-scores">
+                                <div class="category-item" onclick="showCategoryDetails({{ record.id }}, '定向力')">
+                                    <div class="category-name">定向力<br><span style="font-size: 0.85em; color: #888;">Orientation</span></div>
+                                    <div class="category-score">{{ record.category_scores['定向力']['score'] }}/{{ record.category_scores['定向力']['max_score'] }}</div>
+                                </div>
+                                <div class="category-item" onclick="showCategoryDetails({{ record.id }}, '记忆力')">
+                                    <div class="category-name">记忆力<br><span style="font-size: 0.85em; color: #888;">Memory</span></div>
+                                    <div class="category-score">{{ record.category_scores['记忆力']['score'] }}/{{ record.category_scores['记忆力']['max_score'] }}</div>
+                                </div>
+                                <div class="category-item" onclick="showCategoryDetails({{ record.id }}, '注意力和计算力')">
+                                    <div class="category-name">注意力和计算力<br><span style="font-size: 0.85em; color: #888;">Attention & Calculation</span></div>
+                                    <div class="category-score">{{ record.category_scores['注意力和计算力']['score'] }}/{{ record.category_scores['注意力和计算力']['max_score'] }}</div>
+                                </div>
+                                <div class="category-item" onclick="showCategoryDetails({{ record.id }}, '回忆能力')">
+                                    <div class="category-name">回忆能力<br><span style="font-size: 0.85em; color: #888;">Recall</span></div>
+                                    <div class="category-score">{{ record.category_scores['回忆能力']['score'] }}/{{ record.category_scores['回忆能力']['max_score'] }}</div>
+                                </div>
+                                <div class="category-item" onclick="showCategoryDetails({{ record.id }}, '复述能力')">
+                                    <div class="category-name">复述能力<br><span style="font-size: 0.85em; color: #888;">Repetition</span></div>
+                                    <div class="category-score">{{ record.category_scores['复述能力']['score'] }}/{{ record.category_scores['复述能力']['max_score'] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if record.suggestion %}
+                <div class="record-details">
+                    <div class="record-details-title">💡 建议 Suggestion</div>
+                    <p style="color: #666; line-height: 1.6;">
+                        {{ record.suggestion }}
+                        <br><br>
+                        {% if '认知功能良好，继续保持！' in record.suggestion %}
+                        <span style="color: #888;">Cognitive function is good, keep it up!</span>
+                        {% elif '建议多进行脑力活动，如阅读、下棋等，必要时咨询医生。' in record.suggestion %}
+                        <span style="color: #888;">It is recommended to engage in more mental activities such as reading and playing chess, and consult a doctor if necessary.</span>
+                        {% elif '建议尽快咨询专业医生，进行详细检查和评估。' in record.suggestion %}
+                        <span style="color: #888;">It is recommended to consult a professional doctor as soon as possible for detailed examination and evaluation.</span>
+                        {% elif '强烈建议立即就医，接受专业的医疗评估和治疗。' in record.suggestion %}
+                        <span style="color: #888;">It is strongly recommended to seek medical attention immediately and receive professional medical evaluation and treatment.</span>
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="no-records">
+            <div class="no-records-icon">🧠</div>
+            <p>暂无认知评估记录<br><span class="en-text">Temporarily no recognition assessment records</span></p>
+            <a href="{{ url_for('dialogue') }}" class="back-btn">开始认知评估 Start Recognition Assessment</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 问答详情弹窗 -->
+    <div id="qaModal" class="qa-modal">
+        <div class="qa-modal-content">
+            <div class="qa-modal-header">
+                <div class="qa-modal-title" id="modalTitle">能力详情</div>
+                <span class="qa-modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="qaList">
+                <!-- 问答列表将通过JavaScript动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 显示能力类别详情
+        function showCategoryDetails(recordId, category) {
+            // 显示弹窗
+            document.getElementById('qaModal').style.display = 'block';
+
+            // 设置标题
+            const categoryNames = {
+                '定向力': '定向力 Orientation',
+                '记忆力': '记忆力 Memory',
+                '注意力和计算力': '注意力和计算力 Attention & Calculation',
+                '回忆能力': '回忆能力 Recall',
+                '复述能力': '复述能力 Repetition'
+            };
+            document.getElementById('modalTitle').textContent = categoryNames[category] || category;
+
+            // 显示加载中
+            document.getElementById('qaList').innerHTML = '<p style="text-align: center; color: #999;">加载中... Loading...</p>';
+
+            // 发送请求获取详情
+            fetch(`/get_mmse_category_details/${recordId}/${encodeURIComponent(category)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayQAList(data.qa_list);
+                    } else {
+                        document.getElementById('qaList').innerHTML =
+                            `<p style="text-align: center; color: #f44336;">加载失败: ${data.message}<br>Load failed: ${data.message}</p>`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('qaList').innerHTML =
+                        '<p style="text-align: center; color: #f44336;">网络错误，请重试<br>Network error, please try again</p>';
+                });
+        }
+
+        // 显示问答列表
+        function displayQAList(qaList) {
+            const qaListDiv = document.getElementById('qaList');
+
+            if (!qaList || qaList.length === 0) {
+                qaListDiv.innerHTML = '<p style="text-align: center; color: #999;">暂无问答数据<br>No Q&A data available</p>';
+                return;
+            }
+
+            let html = '';
+            qaList.forEach((qa, index) => {
+                const resultClass = qa.correct ? 'correct' : 'incorrect';
+                const resultText = qa.correct ? '✓ 正确 Correct' : '✗ 错误 Incorrect';
+
+                html += `
+                    <div class="qa-item">
+                        <div class="qa-question">
+                            <span style="color: #667eea;">Q${index + 1}:</span> ${qa.question}
+                        </div>
+                        <div class="qa-answer">
+                            <span style="font-weight: bold;">用户回答 User Answer:</span> ${qa.answer || '(未回答 No answer)'}
+                        </div>
+                        <div>
+                            <span class="qa-result ${resultClass}">${resultText}</span>
+                            <span style="margin-left: 10px; color: #666;">得分 Score: ${qa.score}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            qaListDiv.innerHTML = html;
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('qaModal').style.display = 'none';
+        }
+
+        // 点击弹窗外部区域关闭弹窗
+        window.onclick = function(event) {
+            const modal = document.getElementById('qaModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // ESC键关闭弹窗
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

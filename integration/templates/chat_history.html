@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天历史 Chat History - AI对话系统 AI Dialog System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .en-text {
+            display: block;
+            font-size: 0.75em;
+            color: #888;
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .back-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        .chat-message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .chat-message.user {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+
+        .chat-message.assistant {
+            background: #f1f8e9;
+            border-left: 4px solid #8bc34a;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .message-role {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .message-role.user {
+            color: #2196f3;
+        }
+
+        .message-role.assistant {
+            color: #8bc34a;
+        }
+
+        .message-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .message-emotion {
+            display: inline-block;
+            background: #fff;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .message-content {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .no-history p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        /* 响应式设计 - 平板适配 */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 30px 20px;
+                max-height: 75vh;
+            }
+
+            .chat-message {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+
+            .message-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+
+        /* 响应式设计 - 手机适配 */
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            .header {
+                padding: 15px;
+                margin-bottom: 10px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .container {
+                padding: 20px 15px;
+                max-height: 70vh;
+            }
+
+            .chat-message {
+                padding: 10px;
+                margin-bottom: 12px;
+            }
+
+            .message-role {
+                font-size: 13px;
+            }
+
+            .message-time {
+                font-size: 11px;
+            }
+
+            .message-emotion {
+                font-size: 11px;
+                padding: 1px 6px;
+                margin-left: 5px;
+            }
+
+            .message-content {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            .back-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .no-history p {
+                font-size: 16px;
+            }
+        }
+
+        /* 超小屏幕优化 */
+        @media screen and (max-width: 320px) {
+            .header h1 {
+                font-size: 16px;
+            }
+
+            .container {
+                padding: 15px 10px;
+            }
+
+            .chat-message {
+                padding: 8px;
+            }
+
+            .message-content {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>对话记录<span class="en-text">Dialogue Records</span></h1>
+        <a href="{{ url_for('dialogue') }}" class="back-btn">返回 Back</a>
+    </div>
+
+    <div class="container">
+        {% if history %}
+            {% for message in history %}
+            <div class="chat-message {{ message.role }}">
+                <div class="message-header">
+                    <div>
+                        <span class="message-role {{ message.role }}">
+                            {% if message.role == 'user' %}用户 User{% else %}对话机器人 Dialogue Robot{% endif %}
+                        </span>
+                        {% if message.emotion %}
+                        <span class="message-emotion">情绪 Emotion: {{ message.emotion }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="message-time">{{ message.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                </div>
+                <div class="message-content">{{ message.content }}</div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="no-history">
+            <p>暂无对话记录<br><span class="en-text">Temporarily no dialogue records</span></p>
+            <a href="{{ url_for('dialogue') }}" class="back-btn">开始对话 Start Dialogue</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
